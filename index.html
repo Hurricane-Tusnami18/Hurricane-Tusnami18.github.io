@@ -6,6 +6,7 @@
   <title>孔佳豪 · AI 产品作品集 2026</title>
 </head>
 <body>
+<script src="content-updates.js"></script>
 <script>
 const payloadParts = [
   "payload/part-00.txt",
@@ -27,7 +28,11 @@ const payloadParts = [
     const compressed = chunks.join("").replace(/\s/g, "");
     const bytes = Uint8Array.from(atob(compressed), char => char.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const html = await new Response(stream).text();
+    let html = await new Response(stream).text();
+    for (const [before, after] of contentUpdates) {
+      if (!html.includes(before)) throw new Error("作品集内容更新匹配失败");
+      html = html.split(before).join(after);
+    }
     document.open();
     document.write(html);
     document.close();
