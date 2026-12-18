@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>孔佳豪 · AI 产品作品集 2026</title>
+</head>
+<body>
+<script>
+const payloadParts = [
+  "payload/part-00.txt",
+  "payload/part-01.txt",
+  "payload/part-02.txt",
+  "payload/part-03.txt",
+  "payload/part-04.txt",
+  "payload/part-05.txt",
+  "payload/part-06.txt",
+  "payload/part-07.txt"
+];
+(async () => {
+  try {
+    const chunks = await Promise.all(payloadParts.map(async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(`资源加载失败：${path}`);
+      return response.text();
+    }));
+    const compressed = chunks.join("").replace(/\s/g, "");
+    const bytes = Uint8Array.from(atob(compressed), char => char.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const html = await new Response(stream).text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (error) {
+    document.body.innerHTML = "<p>页面加载失败，请使用最新版浏览器并刷新重试。</p>";
+    console.error(error);
+  }
+})();
+</script>
+</body>
+</html>
